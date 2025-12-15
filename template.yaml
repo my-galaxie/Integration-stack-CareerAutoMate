@@ -1,0 +1,80 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Integrations Stack - OAuth and user tokens management
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 256
+    Runtime: python3.11
+
+Parameters:
+  SupabaseUrl:
+    Type: String
+    Description: Supabase project URL
+  SupabaseKey:
+    Type: String
+    Description: Supabase service role key
+    NoEcho: true
+  JwtSecret:
+    Type: String
+    Description: JWT secret for token validation
+    NoEcho: true
+  GithubClientId:
+    Type: String
+    Description: GitHub OAuth App Client ID
+  GithubClientSecret:
+    Type: String
+    Description: GitHub OAuth App Client Secret
+    NoEcho: true
+  EncryptionKey:
+    Type: String
+    Description: Fernet encryption key for token storage
+    NoEcho: true
+  FrontendUrl:
+    Type: String
+    Description: Frontend URL for redirects
+    Default: "http://localhost:3000"
+  GithubRedirectUri:
+    Type: String
+    Description: GitHub OAuth callback URL (update after first deploy)
+    Default: "http://localhost:8000/v1/integrations/github/callback"
+
+Resources:
+  IntegrationsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: app.main.handler
+      Description: Integrations Stack API
+      Environment:
+        Variables:
+          SUPABASE_URL: !Ref SupabaseUrl
+          SUPABASE_KEY: !Ref SupabaseKey
+          JWT_SECRET: !Ref JwtSecret
+          JWT_ALGORITHM: HS256
+          GITHUB_CLIENT_ID: !Ref GithubClientId
+          GITHUB_CLIENT_SECRET: !Ref GithubClientSecret
+          GITHUB_REDIRECT_URI: !Ref GithubRedirectUri
+          ENCRYPTION_KEY: !Ref EncryptionKey
+          FRONTEND_URL: !Ref FrontendUrl
+          DEV_MODE: "false"
+      Events:
+        ApiEvents:
+          Type: Api
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+        RootEvent:
+          Type: Api
+          Properties:
+            Path: /
+            Method: ANY
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"
+  GitHubCallbackUrl:
+    Description: GitHub OAuth Callback URL - UPDATE THIS IN GITHUB OAUTH APP SETTINGS
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/v1/integrations/github/callback"
