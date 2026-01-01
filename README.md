@@ -140,3 +140,4 @@ https://1zhm9ko7t2.execute-api.ap-south-1.amazonaws.com/Prod/
 - **GitHub Projects Stack** - Uses GitHub token from this stack
 - **Resume Stack** - Uses Gemini token from this stack
 - **Job Automation Stack** - Uses portal tokens from this stack
+# Integration-stack-CareerAutoMate
